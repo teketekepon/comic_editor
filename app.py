@@ -120,7 +120,8 @@ class App(ttk.Frame):
         # self.new_text(f'{count}件成功\nエラー:\n{errors}'
         #               if errors else f'{count}件成功\nエラーなし')
         for x in ImgEditor(op, path, reverse).main_yield():
-            self.add_text(x)
+            self.new_text(x)
+        self.add_text('========完了========')
         self.button.configure(text='Start', state='normal')
 
 
