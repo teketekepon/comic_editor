@@ -3,7 +3,7 @@ import os
 
 from PIL import Image, ImageChops
 
-from .getter import ImgGetter
+from lib.getter import ImgGetter
 
 Image.MAX_IMAGE_PIXELS = 1000000000
 
@@ -111,7 +111,7 @@ class ImgEditor:
                 yield save_path
         else:
             for x, i in enumerate(images):
-                im = eval('self.'+self.op)(i)
+                im = eval('self.' + self.op)(i)
                 if type(im) is str:
                     yield im
                     continue

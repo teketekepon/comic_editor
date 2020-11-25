@@ -1,8 +1,8 @@
 
 from PIL import Image, ImageTk
 
-from .getter import ImgGetter
-from .editor import ImgEditor
+from lib.getter import ImgGetter
+from lib.editor import ImgEditor
 
 
 class ImgViewer:
