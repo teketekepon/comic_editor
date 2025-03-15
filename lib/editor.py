@@ -46,7 +46,10 @@ class ImgEditor:
 
     @staticmethod
     def crop_half(image_file):
-        """左右で切り分ける"""
+        """
+        左右で切り分ける
+        ※右綴じ用
+        """
         try:
             im = Image.open(image_file)
         except Exception:
@@ -55,8 +58,8 @@ class ImgEditor:
             if im.mode == 'RGBA' or 'transparency' in im.info:
                 im.convert('RGB')
                 im = im.crop(im.getbbox())
-            c1_image = im.crop((0, 0, im.width // 2, im.height))
-            c2_image = im.crop((im.width // 2, 0, im.width, im.height))
+            c2_image = im.crop((0, 0, im.width // 2, im.height))
+            c1_image = im.crop((im.width // 2, 0, im.width, im.height))
             return c1_image, c2_image
 
     @staticmethod
@@ -70,7 +73,11 @@ class ImgEditor:
             return im.resize((int(im.width//2), int(im.height//2)),
                              Image.LANCZOS)
 
-    def main(self):
+    def save_pic(self):
+        """
+        ファイルを保存する
+        エラー件数と成功件数を返す
+        """
         images = ImgGetter(self.path).get_imagefiles(reverse=self.reverse)
         if self.op == 'crop_half':
             for x, i in enumerate(images):
@@ -81,8 +88,8 @@ class ImgEditor:
                 self.count += 1
                 name = os.path.basename(i)
                 save_path = self.path + '/tmp/' + str(x) + '-12-' + name
-                im1.save(self.path + '/tmp/' + str(x) + '-1-' + name)
-                im2.save(self.path + '/tmp/' + str(x) + '-2-' + name)
+                im1.save(self.path + '/tmp/' + name + '-1')
+                im2.save(self.path + '/tmp/' + name + '-2')
         else:
              for x, i in enumerate(images):
                 im = eval('self.'+self.op)(i)
@@ -91,31 +98,35 @@ class ImgEditor:
                     continue
                 self.count += 1
                 name = os.path.basename(i)
-                save_path = self.path + '/tmp/' + str(x) + '-' + name
+                save_path = self.path + '/tmp/' + name
                 im.save(save_path)
         return self.error, self.count
 
-    def main_yield(self):
-        """ファイルごとの保存先をyieldで返す"""
+    def save_pic_yield(self):
+        """
+        ファイルを保存する
+        保存先のpathを返す
+        """
         images = ImgGetter(self.path).get_imagefiles(reverse=self.reverse)
         if self.op == 'crop_half':
+            step = 2
             for x, i in enumerate(images):
                 im1, im2 = self.crop_half(i)
                 if type(im1) is str:
                     yield im1
                     continue
                 name = os.path.basename(i)
-                save_path = self.path + '/tmp/' + str(x) + '-12-' + name
-                im1.save(self.path + '/tmp/' + str(x) + '-1-' + name)
-                im2.save(self.path + '/tmp/' + str(x) + '-2-' + name)
+                save_path = self.path + '/tmp/' + name
+                im1.save(self.path + '/tmp/' + str(x * step) + '-' + name)
+                im2.save(self.path + '/tmp/' + str(x * step + 1) + '-' + name)
                 yield save_path
         else:
-            for x, i in enumerate(images):
+            for i in images:
                 im = eval('self.' + self.op)(i)
                 if type(im) is str:
                     yield im
                     continue
                 name = os.path.basename(i)
-                save_path = self.path + '/tmp/' + str(x) + '-' + name
+                save_path = self.path + '/tmp/' + name
                 im.save(save_path)
                 yield save_path

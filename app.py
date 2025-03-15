@@ -116,10 +116,7 @@ class App(ttk.Frame):
             os.mkdir(path + r'/tmp/')
         reverse = self.reverse.get()
         op = self.op.get()
-        # errors, count = ImgEditor(op, path, reverse).main()
-        # self.new_text(f'{count}件成功\nエラー:\n{errors}'
-        #               if errors else f'{count}件成功\nエラーなし')
-        for x in ImgEditor(op, path, reverse).main_yield():
+        for x in ImgEditor(op, path, reverse).save_pic_yield():
             self.new_text(x)
         self.add_text('========完了========')
         self.button.configure(text='Start', state='normal')
