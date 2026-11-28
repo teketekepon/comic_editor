@@ -113,8 +113,10 @@ class ImgEditor:
         """
         images = ImgGetter(self.path).get_imagefiles(reverse=self.reverse)
         if self.op == 'crop_half':
+            # 1枚を左右2ページに分割するため、連番の増分を2とする
             step = 2
-            width = max(4, len(str(len(images) * step)))
+            # ファイル名ソート順を保つための連番ゼロ埋め桁数（最低3桁）
+            width = max(3, len(str(len(images) * step)))
             for x, i in enumerate(images):
                 im1, im2 = self.crop_half(i)
                 if type(im1) is str:
