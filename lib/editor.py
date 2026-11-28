@@ -77,6 +77,17 @@ class ImgEditor:
             return im.resize((int(im.width//2), int(im.height//2)),
                              Image.LANCZOS)
 
+    def _get_operation(self):
+        """許可された単一出力の画像処理メソッドを返す"""
+        operations = {
+            'trim': self.trim,
+            'rotate': self.rotate,
+            'resize_half': self.resize_half,
+        }
+        if self.op not in operations:
+            raise ValueError(f'Unsupported operation: {self.op}')
+        return operations[self.op]
+
     def save_pic(self):
         """
         ファイルを保存する
@@ -95,8 +106,9 @@ class ImgEditor:
                 im1.save(os.path.join(self.path, 'tmp', f'{stem}-1{ext}'))
                 im2.save(os.path.join(self.path, 'tmp', f'{stem}-2{ext}'))
         else:
-             for x, i in enumerate(images):
-                im = eval('self.'+self.op)(i)
+            operation = self._get_operation()
+            for x, i in enumerate(images):
+                im = operation(i)
                 if type(im) is str:
                     self.error.append(im)
                     continue
@@ -128,8 +140,9 @@ class ImgEditor:
                 im2.save(os.path.join(self.path, 'tmp', f'{x * step + 1:0{width}d}-{name}'))
                 yield save_path
         else:
+            operation = self._get_operation()
             for i in images:
-                im = eval('self.' + self.op)(i)
+                im = operation(i)
                 if type(im) is str:
                     yield im
                     continue
