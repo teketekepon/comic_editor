@@ -114,15 +114,16 @@ class ImgEditor:
         images = ImgGetter(self.path).get_imagefiles(reverse=self.reverse)
         if self.op == 'crop_half':
             step = 2
+            width = max(4, len(str(len(images) * step)))
             for x, i in enumerate(images):
                 im1, im2 = self.crop_half(i)
                 if type(im1) is str:
                     yield im1
                     continue
                 name = os.path.basename(i)
-                save_path = self.path + '/tmp/' + name
-                im1.save(self.path + '/tmp/' + str(x * step) + '-' + name)
-                im2.save(self.path + '/tmp/' + str(x * step + 1) + '-' + name)
+                save_path = os.path.join(self.path, 'tmp', name)
+                im1.save(os.path.join(self.path, 'tmp', f'{x * step:0{width}d}-{name}'))
+                im2.save(os.path.join(self.path, 'tmp', f'{x * step + 1:0{width}d}-{name}'))
                 yield save_path
         else:
             for i in images:
