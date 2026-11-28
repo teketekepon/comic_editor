@@ -109,7 +109,7 @@ class ImgEditor:
                     continue
                 self.count += 1
                 name = os.path.basename(i)
-                save_path = self.path + '/tmp/' + name
+                save_path = os.path.join(self.path, 'tmp', name)
                 im.save(save_path)
         return self.error, self.count
 
@@ -142,6 +142,6 @@ class ImgEditor:
                     yield im
                     continue
                 name = os.path.basename(i)
-                save_path = self.path + '/tmp/' + name
+                save_path = os.path.join(self.path, 'tmp', name)
                 im.save(save_path)
                 yield save_path
