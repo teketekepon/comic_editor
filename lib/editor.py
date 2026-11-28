@@ -56,8 +56,12 @@ class ImgEditor:
             return f'Image open error: faild to open {image_file}', None
         else:
             if im.mode == 'RGBA' or 'transparency' in im.info:
-                im.convert('RGB')
-                im = im.crop(im.getbbox())
+                if im.mode != 'RGBA':
+                    im = im.convert('RGBA')
+                bbox = im.getbbox()
+                if bbox:
+                    im = im.crop(bbox)
+                im = im.convert('RGB')
             c2_image = im.crop((0, 0, im.width // 2, im.height))
             c1_image = im.crop((im.width // 2, 0, im.width, im.height))
             return c1_image, c2_image
