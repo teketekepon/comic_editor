@@ -30,7 +30,7 @@ class ImgEditor:
                     return im.crop(bbox)
                 return im.copy()
         except Exception:
-            return f'Image open error: faild to open {image_file}'
+            return f'Image open error: failed to open {image_file}'
 
     @staticmethod
     def rotate(image_file):
@@ -39,7 +39,7 @@ class ImgEditor:
             with Image.open(image_file) as im:
                 return im.rotate(180)
         except Exception:
-            return f'Image open error: faild to open {image_file}'
+            return f'Image open error: failed to open {image_file}'
 
     @staticmethod
     def crop_half(image_file):
@@ -60,7 +60,7 @@ class ImgEditor:
                 c1_image = im.crop((im.width // 2, 0, im.width, im.height))
                 return c1_image, c2_image
         except Exception:
-            return f'Image open error: faild to open {image_file}', None
+            return f'Image open error: failed to open {image_file}', None
 
     @staticmethod
     def resize_half(image_file):
@@ -70,7 +70,7 @@ class ImgEditor:
                 return im.resize((int(im.width // 2), int(im.height // 2)),
                                  Image.LANCZOS)
         except Exception:
-            return f'Image open error: faild to open {image_file}'
+            return f'Image open error: failed to open {image_file}'
 
     def _get_operation(self):
         """許可された単一出力の画像処理メソッドを返す"""

@@ -43,5 +43,5 @@ class ImgGetter:
             try:
                 yield Image.open(x)
             except Exception:
-                print(f'Image open error: faild to open "{x}"')
+                print(f'Image open error: failed to open "{x}"')
                 continue
