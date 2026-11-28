@@ -91,9 +91,9 @@ class ImgEditor:
                     continue
                 self.count += 1
                 name = os.path.basename(i)
-                save_path = self.path + '/tmp/' + str(x) + '-12-' + name
-                im1.save(self.path + '/tmp/' + name + '-1')
-                im2.save(self.path + '/tmp/' + name + '-2')
+                stem, ext = os.path.splitext(name)
+                im1.save(os.path.join(self.path, 'tmp', f'{stem}-1{ext}'))
+                im2.save(os.path.join(self.path, 'tmp', f'{stem}-2{ext}'))
         else:
              for x, i in enumerate(images):
                 im = eval('self.'+self.op)(i)
