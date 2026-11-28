@@ -15,17 +15,17 @@ class App(ttk.Frame):
         self.master.title('画像加工')
         self.img = None
         self.num = 0
-        self.op = tk.StringVar('')
-        self.path = tk.StringVar('')
+        self.op = tk.StringVar(value='')
+        self.path = tk.StringVar(value='')
         self.reverse = tk.BooleanVar()
         self.create_mainframe()
         self.create_selectdirectory()
         self.create_selectbox()
         self.create_textbox()
-        self.imcanvas = tk.Canvas(bg='white')
+        self.imcanvas = tk.Canvas(self.master, bg='white')
 
     def create_mainframe(self):
-        self.mainframe = ttk.Frame(root, height=1, width=30)
+        self.mainframe = ttk.Frame(self.master, height=1, width=30)
         self.button = ttk.Button(self.mainframe, text='Start',
                                  command=self.main)
         self.button.grid(column=0, row=0)
@@ -40,7 +40,7 @@ class App(ttk.Frame):
         self.mainframe.grid(column=0, row=0)
 
     def create_selectdirectory(self):
-        self.select_directory = ttk.Frame(root)
+        self.select_directory = ttk.Frame(self.master)
         ttk.Label(self.select_directory, text='フォルダー→').grid(column=0, row=0)
         ttk.Entry(self.select_directory, textvariable=self.path,
                   width=40).grid(column=1, row=0)
@@ -49,7 +49,7 @@ class App(ttk.Frame):
         self.select_directory.grid(column=0, row=1)
 
     def create_selectbox(self):
-        self.selectbox = ttk.Frame(root, height=1, width=40)
+        self.selectbox = ttk.Frame(self.master, height=1, width=40)
         ttk.Label(self.selectbox, text='処理を選んでください→').grid(column=0, row=0)
         self.combo = ttk.Combobox(self.selectbox, state='readonly',
                                   textvariable=self.op)
@@ -61,7 +61,7 @@ class App(ttk.Frame):
         self.selectbox.grid(column=0, row=2)
 
     def create_textbox(self):
-        self.textframe = tk.Frame(root, height=10, width=40)
+        self.textframe = tk.Frame(self.master, height=10, width=40)
         self.result = tk.Text(self.textframe, font=('MeiryoUI', 9),
                               height=5, width=30)
         self.result.insert('1.0', 'ここに結果が表示されます')
@@ -75,7 +75,9 @@ class App(ttk.Frame):
 
     def ask(self):
         idir = os.path.abspath(os.path.dirname(__file__))
-        self.path.set(filedialog.askdirectory(initialdir=idir))
+        selected = filedialog.askdirectory(initialdir=idir)
+        if selected:
+            self.path.set(selected)
 
     def add_text(self, text):
         self.result.configure(state='normal')
@@ -89,12 +91,15 @@ class App(ttk.Frame):
         self.result.configure(state='disabled')
 
     def put_image(self, i):
+        if i < 0:
+            return
         path = self.path.get()
         op = self.op.get()
-        self.num = i
-        self.imcanvas.delete('all')
-        self.img, name = ImgViewer(path, op).create(i)
-        if self.img is not None:
+        img, name = ImgViewer(path, op).create(i)
+        if img is not None:
+            self.num = i
+            self.img = img
+            self.imcanvas.delete('all')
             self.imcanvas.configure(width=self.img.width(),
                                     height=self.img.height())
             self.imcanvas.create_image((self.img.width()//2),
@@ -102,6 +107,7 @@ class App(ttk.Frame):
             self.imcanvas.grid(column=0, row=3, rowspan=4, columnspan=4)
             self.new_text(name)
         else:
+            self.imcanvas.delete('all')
             self.imcanvas.grid_forget()
             self.new_text(name)
 
