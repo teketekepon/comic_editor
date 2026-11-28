@@ -25,7 +25,8 @@ class ImgViewer:
             im = ImgEditor.resize_half(im_file)
         else:
             try:
-                im = Image.open(im_file)
+                with Image.open(im_file) as src:
+                    im = src.copy()
             except Exception:
                 return None, f'Image open error: failed to open {im_file}'
         if isinstance(im, str):

@@ -21,28 +21,25 @@ class ImgEditor:
     def trim(image_file):
         """空白部分を切り取る"""
         try:
-            im = Image.open(image_file)
+            with Image.open(image_file) as im:
+                bg = Image.new(im.mode, im.size, im.getpixel((0, 0)))
+                diff = ImageChops.difference(im, bg)
+                diff = ImageChops.add(diff, diff, 2.0, -100)
+                bbox = diff.getbbox()
+                if bbox:
+                    return im.crop(bbox)
+                return im.copy()
         except Exception:
             return f'Image open error: faild to open {image_file}'
-        else:
-            bg = Image.new(im.mode, im.size, im.getpixel((0, 0)))
-            diff = ImageChops.difference(im, bg)
-            diff = ImageChops.add(diff, diff, 2.0, -100)
-            bbox = diff.getbbox()
-            if bbox:
-                return im.crop(bbox)
-            else:
-                return im
 
     @staticmethod
     def rotate(image_file):
         """上下反転させる"""
         try:
-            im = Image.open(image_file)
+            with Image.open(image_file) as im:
+                return im.rotate(180)
         except Exception:
             return f'Image open error: faild to open {image_file}'
-        else:
-            return im.rotate(180)
 
     @staticmethod
     def crop_half(image_file):
@@ -51,31 +48,29 @@ class ImgEditor:
         ※右綴じ用
         """
         try:
-            im = Image.open(image_file)
+            with Image.open(image_file) as im:
+                if im.mode == 'RGBA' or 'transparency' in im.info:
+                    if im.mode != 'RGBA':
+                        im = im.convert('RGBA')
+                    bbox = im.getbbox()
+                    if bbox:
+                        im = im.crop(bbox)
+                    im = im.convert('RGB')
+                c2_image = im.crop((0, 0, im.width // 2, im.height))
+                c1_image = im.crop((im.width // 2, 0, im.width, im.height))
+                return c1_image, c2_image
         except Exception:
             return f'Image open error: faild to open {image_file}', None
-        else:
-            if im.mode == 'RGBA' or 'transparency' in im.info:
-                if im.mode != 'RGBA':
-                    im = im.convert('RGBA')
-                bbox = im.getbbox()
-                if bbox:
-                    im = im.crop(bbox)
-                im = im.convert('RGB')
-            c2_image = im.crop((0, 0, im.width // 2, im.height))
-            c1_image = im.crop((im.width // 2, 0, im.width, im.height))
-            return c1_image, c2_image
 
     @staticmethod
     def resize_half(image_file):
         """解像度を半分にする"""
         try:
-            im = Image.open(image_file)
+            with Image.open(image_file) as im:
+                return im.resize((int(im.width // 2), int(im.height // 2)),
+                                 Image.LANCZOS)
         except Exception:
             return f'Image open error: faild to open {image_file}'
-        else:
-            return im.resize((int(im.width//2), int(im.height//2)),
-                             Image.LANCZOS)
 
     def _get_operation(self):
         """許可された単一出力の画像処理メソッドを返す"""
