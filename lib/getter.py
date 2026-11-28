@@ -1,20 +1,28 @@
 
-import glob
-import re
+from pathlib import Path
 
 from PIL import Image
 
 
 class ImgGetter:
+    # 対象とする画像ファイルの拡張子（小文字で比較）
+    IMAGE_EXTENSIONS = {'.png', '.jpg', '.jpeg', '.webp'}
 
     def __init__(self, path):
         self.path = path
 
+    def _iter_image_paths(self, *, recursive=False):
+        base = Path(self.path)
+        if not base.is_dir():
+            return
+        entries = base.rglob('*') if recursive else base.iterdir()
+        for entry in entries:
+            if entry.is_file() and entry.suffix.lower() in self.IMAGE_EXTENSIONS:
+                yield str(entry)
+
     def get_imagefile(self, i, *, recursive=False):
         """指定したインデックスの画像ファイルパスを取得する"""
-        epath = glob.escape(self.path)
-        images = sorted(glob.glob(epath + r'/*.png', recursive=recursive)
-                        + glob.glob(epath + r'/*.jpg', recursive=recursive))
+        images = self.get_imagefiles(recursive=recursive)
         try:
             return images[i]
         except IndexError:
@@ -22,22 +30,12 @@ class ImgGetter:
 
     def get_imagefiles(self, *, recursive=False, reverse=False):
         """フォルダから画像ファイルパスのリストを取得する"""
-        epath = glob.escape(self.path)
-        if reverse:
-            images = sorted(glob.glob(epath + r'/*.png', recursive=recursive)
-                            + glob.glob(epath + r'/*.jpg', recursive=recursive),
-                            reverse=True)
-        else:
-            images = sorted(glob.glob(epath + r'/*.png', recursive=recursive)
-                            + glob.glob(epath + r'/*.jpg', recursive=recursive))
-        return images
+        return sorted(self._iter_image_paths(recursive=recursive),
+                      reverse=reverse)
 
     def generator_imagefiles(self):
         """フォルダから画像ファイルパスを取得するジェネレータ"""
-        epath = glob.escape(self.path)
-        for x in glob.iglob(epath + r'/*'):
-            if re.search(r'\.(png|jpe?g)$', x, re.IGNORECASE):
-                yield x
+        yield from self._iter_image_paths(recursive=False)
 
     def generator_images(self):
         """フォルダ内の画像ファイルからImageオブジェクトを生成するジェネレータ"""
