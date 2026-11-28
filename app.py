@@ -105,21 +105,43 @@ class App(ttk.Frame):
             self.imcanvas.grid_forget()
             self.new_text(name)
 
-    def main(self):
-        self.button.configure(text='処理中', state='disabled')
-        th = threading.Thread(target=self.func)
-        th.start()
+    def _run_on_ui(self, callback, *args):
+        try:
+            self.after(0, callback, *args)
+        except tk.TclError:
+            pass
 
-    def func(self):
-        path = self.path.get()
-        if not os.path.exists(path + r'/tmp/'):
-            os.mkdir(path + r'/tmp/')
+    def _reset_button(self):
+        self.button.configure(text='Start', state='normal')
+
+    def main(self):
+        path = self.path.get().strip()
+        if not path:
+            self.new_text('フォルダーを選択してください')
+            return
+        if not os.path.isdir(path):
+            self.new_text(f'フォルダーが存在しません:\n{path}')
+            return
         reverse = self.reverse.get()
         op = self.op.get()
-        for x in ImgEditor(op, path, reverse).save_pic_yield():
-            self.new_text(x)
-        self.add_text('========完了========')
-        self.button.configure(text='Start', state='normal')
+        self.button.configure(text='処理中', state='disabled')
+        th = threading.Thread(
+            target=self.func,
+            args=(path, op, reverse),
+            daemon=True,
+        )
+        th.start()
+
+    def func(self, path, op, reverse):
+        try:
+            os.makedirs(os.path.join(path, 'tmp'), exist_ok=True)
+            for x in ImgEditor(op, path, reverse).save_pic_yield():
+                self._run_on_ui(self.new_text, x)
+            self._run_on_ui(self.add_text, '========完了========')
+        except Exception as e:
+            self._run_on_ui(self.add_text, f'エラーが発生しました:\n{e}')
+        finally:
+            self._run_on_ui(self._reset_button)
 
 
 if __name__ == '__main__':
