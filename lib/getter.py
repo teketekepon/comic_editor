@@ -36,16 +36,14 @@ class ImgGetter:
         """フォルダから画像ファイルパスを取得するジェネレータ"""
         epath = glob.escape(self.path)
         for x in glob.iglob(epath + r'/*'):
-            if re.serch(r'\.png$|\.jpg$|\.jpeg$', x):
+            if re.search(r'\.(png|jpe?g)$', x, re.IGNORECASE):
                 yield x
 
     def generator_images(self):
         """フォルダ内の画像ファイルからImageオブジェクトを生成するジェネレータ"""
-        epath = glob.escape(self.path)
-        for x in glob.iglob(epath + r'/*.png'):
-            if re.serch(r'\.png$|\.jpg$|\.jpeg$', x):
-                try:
-                    yield Image.open(x)
-                except Exception:
-                    print(f'Image open error: faild to open "{x}"')
-                    continue
+        for x in self.generator_imagefiles():
+            try:
+                yield Image.open(x)
+            except Exception:
+                print(f'Image open error: faild to open "{x}"')
+                continue
