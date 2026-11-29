@@ -12,6 +12,7 @@ class ImgViewer:
         self.path = path
 
     def create(self, i):
+        """指定したインデックスの画像を取得し、ImageTk.PhotoImageオブジェクトを返す"""
         im_file = ImgGetter(self.path).get_imagefile(i)
         if im_file is None:
             return None, 'Image not found'
@@ -31,6 +32,7 @@ class ImgViewer:
                     im = src.copy()
             except Exception:
                 return None, f'Image open error: failed to open {im_file}'
+        # image_fileが文字列の場合はエラーとしてimを返す
         if isinstance(im, str):
             return None, im
         if im.size[0] == 0 or im.size[1] == 0:

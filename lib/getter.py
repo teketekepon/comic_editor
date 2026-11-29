@@ -12,6 +12,7 @@ class ImgGetter:
         self.path = path
 
     def _iter_image_paths(self, *, recursive=False):
+        """フォルダから画像ファイルパスを取得するジェネレータ"""
         base = Path(self.path)
         if not base.is_dir():
             return
