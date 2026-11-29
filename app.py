@@ -10,6 +10,15 @@ from lib.viewer import ImgViewer
 
 
 class App(ttk.Frame):
+    # プルダウン表示名と内部処理名の対応表
+    OPERATIONS = {
+        '余白切り取り': 'trim',
+        '上下反転': 'rotate',
+        '左右分割（右綴じ）': 'crop_half_right',
+        '左右分割（左綴じ）': 'crop_half_left',
+        '解像度を半分にする': 'resize_half',
+    }
+
     def __init__(self, master=None):
         super().__init__(master)
         self.master.title('画像加工')
@@ -52,8 +61,8 @@ class App(ttk.Frame):
         self.selectbox = ttk.Frame(self.master, height=1, width=40)
         ttk.Label(self.selectbox, text='処理を選んでください→').grid(column=0, row=0)
         self.combo = ttk.Combobox(self.selectbox, state='readonly',
-                                  textvariable=self.op)
-        self.combo['values'] = ('trim', 'rotate', 'crop_half', 'crop_half_left', 'resize_half')
+                                  textvariable=self.op, width=22)
+        self.combo['values'] = tuple(self.OPERATIONS.keys())
         self.combo.current(0)
         self.combo.grid(column=1, row=0)
         tk.Checkbutton(self.selectbox, variable=self.reverse,
@@ -90,11 +99,14 @@ class App(ttk.Frame):
         self.result.insert('1.0', text)
         self.result.configure(state='disabled')
 
+    def _get_selected_op(self):
+        return self.OPERATIONS[self.op.get()]
+
     def put_image(self, i):
         if i < 0:
             return
         path = self.path.get()
-        op = self.op.get()
+        op = self._get_selected_op()
         img, name = ImgViewer(path, op).create(i)
         if img is not None:
             self.num = i
@@ -129,7 +141,7 @@ class App(ttk.Frame):
             self.new_text(f'フォルダーが存在しません:\n{path}')
             return
         reverse = self.reverse.get()
-        op = self.op.get()
+        op = self._get_selected_op()
         self.button.configure(text='処理中', state='disabled')
         th = threading.Thread(
             target=self.func,

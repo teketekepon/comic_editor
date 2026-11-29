@@ -62,7 +62,7 @@ class ImgEditor:
             return f'Image open error: failed to open {image_file}', None
 
     @staticmethod
-    def crop_half(image_file):
+    def crop_half_right(image_file):
         """
         左右で切り分ける
         ※右綴じ用（右→左の順）
@@ -104,8 +104,10 @@ class ImgEditor:
         エラー件数と成功件数を返す
         """
         images = ImgGetter(self.path).get_imagefiles(reverse=self.reverse)
-        if self.op in ('crop_half', 'crop_half_left'):
-            crop_func = self.crop_half if self.op == 'crop_half' else self.crop_half_left
+        if self.op in ('crop_half_right', 'crop_half_left'):
+            crop_func = (self.crop_half_right
+                         if self.op == 'crop_half_right'
+                         else self.crop_half_left)
             for x, i in enumerate(images):
                 im1, im2 = crop_func(i)
                 if type(im1) is str:
@@ -135,8 +137,10 @@ class ImgEditor:
         保存先のpathを返す
         """
         images = ImgGetter(self.path).get_imagefiles(reverse=self.reverse)
-        if self.op in ('crop_half', 'crop_half_left'):
-            crop_func = self.crop_half if self.op == 'crop_half' else self.crop_half_left
+        if self.op in ('crop_half_right', 'crop_half_left'):
+            crop_func = (self.crop_half_right
+                         if self.op == 'crop_half_right'
+                         else self.crop_half_left)
             # 1枚を左右2ページに分割するため、連番の増分を2とする
             step = 2
             # ファイル名ソート順を保つための連番ゼロ埋め桁数（最低3桁）
