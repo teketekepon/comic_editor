@@ -53,7 +53,7 @@ class App(ttk.Frame):
         ttk.Label(self.selectbox, text='処理を選んでください→').grid(column=0, row=0)
         self.combo = ttk.Combobox(self.selectbox, state='readonly',
                                   textvariable=self.op)
-        self.combo['values'] = ('trim', 'rotate', 'crop_half', 'resize_half')
+        self.combo['values'] = ('trim', 'rotate', 'crop_half', 'crop_half_left', 'resize_half')
         self.combo.current(0)
         self.combo.grid(column=1, row=0)
         tk.Checkbutton(self.selectbox, variable=self.reverse,
