@@ -19,8 +19,10 @@ class ImgViewer:
             im = ImgEditor.trim(im_file)
         elif self.op == 'rotate':
             im = ImgEditor.rotate(im_file)
-        elif self.op == 'crop_half':
-            im, c2 = ImgEditor.crop_half(im_file)
+        elif self.op == 'crop_half_right':
+            im, c2 = ImgEditor.crop_half_right(im_file)
+        elif self.op == 'crop_half_left':
+            im, c2 = ImgEditor.crop_half_left(im_file)
         elif self.op == 'resize_half':
             im = ImgEditor.resize_half(im_file)
         else:

@@ -42,11 +42,8 @@ class ImgEditor:
             return f'Image open error: failed to open {image_file}'
 
     @staticmethod
-    def crop_half(image_file):
-        """
-        左右で切り分ける
-        ※右綴じ用
-        """
+    def _crop_half(image_file, *, right_to_left=True):
+        """左右で切り分ける共通処理"""
         try:
             with Image.open(image_file) as im:
                 if im.mode == 'RGBA' or 'transparency' in im.info:
@@ -56,11 +53,29 @@ class ImgEditor:
                     if bbox:
                         im = im.crop(bbox)
                     im = im.convert('RGB')
-                c2_image = im.crop((0, 0, im.width // 2, im.height))
-                c1_image = im.crop((im.width // 2, 0, im.width, im.height))
-                return c1_image, c2_image
+                left_image = im.crop((0, 0, im.width // 2, im.height))
+                right_image = im.crop((im.width // 2, 0, im.width, im.height))
+                if right_to_left:
+                    return right_image, left_image
+                return left_image, right_image
         except Exception:
             return f'Image open error: failed to open {image_file}', None
+
+    @staticmethod
+    def crop_half_right(image_file):
+        """
+        左右で切り分ける
+        ※右綴じ用（右→左の順）
+        """
+        return ImgEditor._crop_half(image_file, right_to_left=True)
+
+    @staticmethod
+    def crop_half_left(image_file):
+        """
+        左右で切り分ける
+        ※左綴じ用（左→右の順）
+        """
+        return ImgEditor._crop_half(image_file, right_to_left=False)
 
     @staticmethod
     def resize_half(image_file):
@@ -89,9 +104,12 @@ class ImgEditor:
         エラー件数と成功件数を返す
         """
         images = ImgGetter(self.path).get_imagefiles(reverse=self.reverse)
-        if self.op == 'crop_half':
+        if self.op in ('crop_half_right', 'crop_half_left'):
+            crop_func = (self.crop_half_right
+                         if self.op == 'crop_half_right'
+                         else self.crop_half_left)
             for x, i in enumerate(images):
-                im1, im2 = self.crop_half(i)
+                im1, im2 = crop_func(i)
                 if type(im1) is str:
                     self.error.append(im1)
                     continue
@@ -119,13 +137,16 @@ class ImgEditor:
         保存先のpathを返す
         """
         images = ImgGetter(self.path).get_imagefiles(reverse=self.reverse)
-        if self.op == 'crop_half':
+        if self.op in ('crop_half_right', 'crop_half_left'):
+            crop_func = (self.crop_half_right
+                         if self.op == 'crop_half_right'
+                         else self.crop_half_left)
             # 1枚を左右2ページに分割するため、連番の増分を2とする
             step = 2
             # ファイル名ソート順を保つための連番ゼロ埋め桁数（最低3桁）
             width = max(3, len(str(len(images) * step)))
             for x, i in enumerate(images):
-                im1, im2 = self.crop_half(i)
+                im1, im2 = crop_func(i)
                 if type(im1) is str:
                     yield im1
                     continue
