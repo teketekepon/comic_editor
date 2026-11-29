@@ -144,7 +144,7 @@ class App(ttk.Frame):
         self.button.configure(text='Start', state='normal')
 
     def main(self):
-        """指定したフォルダ内の画像に対して処理を行う"""
+        """入力パスを検証し、画像処理用のワーカースレッドを起動する"""
         path = self.path.get().strip()
         if not path:
             self.new_text('フォルダーを選択してください')
@@ -163,7 +163,7 @@ class App(ttk.Frame):
         th.start()
 
     def func(self, path, op, reverse):
-        """指定したフォルダ内の画像に対して処理を行い、結果をテキストボックスに表示する"""
+        """ワーカースレッド上で画像処理を実行し、進捗と結果をUIへ反映する"""
         try:
             os.makedirs(os.path.join(path, 'tmp'), exist_ok=True)
             for x in ImgEditor(op, path, reverse).save_pic_yield():
